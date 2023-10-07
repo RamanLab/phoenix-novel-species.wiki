@@ -37,3 +37,5 @@ for file in *.fasta; do antismash "$file" --taxon bacteria --cpus 20 --genefindi
 for file in *.fasta; do rgi main -i "$file" -o ./RGI_CARD/"$file" -t contig -a BLAST -n 50; done
 
 ```
+
+2. WGS-based phylogeny
