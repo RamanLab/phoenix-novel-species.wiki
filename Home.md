@@ -1,7 +1,7 @@
 Welcome to the novel_species wiki!
 
 
-1. Genome characterisation
+## 1. Genome characterisation
 
 For genome characterisations, we obtained the following steps:
 
@@ -38,4 +38,4 @@ for file in *.fasta; do rgi main -i "$file" -o ./RGI_CARD/"$file" -t contig -a B
 
 ```
 
-2. WGS-based phylogeny
+## 2. WGS-based phylogeny
