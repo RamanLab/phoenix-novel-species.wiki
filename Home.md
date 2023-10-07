@@ -7,7 +7,7 @@ For genome characterisations, we obtained the following steps:
 
 > We annotated 54 novel strains using the widely-used command-line annotation tool Prokka (https://github.com/tseemann/prokka)
 ```bash
-# Prokka command
+# prokka command
 # From the directory of the .fasta files
 for file in *.fasta; do prokka --outdir ../Prokka_Annotation/"$file" --prefix "$file" --cpus 40 "$file"; done
 
