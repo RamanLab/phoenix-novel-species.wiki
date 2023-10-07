@@ -33,6 +33,8 @@ for file in *.fasta; do antismash "$file" --taxon bacteria --cpus 20 --genefindi
 > Further, we employed the command-line tool Resistance Gene Identifier (RGI) (https://github.com/arpcard/rgi) to predict antibiotic resistome(s) in these novel genomes. We searched these antibiotic resistance genes (ARGs) against the Comprehensive Antibiotic Resistance Database (CARD)(https://card.mcmaster.ca/)
 ```bash
 # rgi command
+# From the directory of the .fasta files
+for file in *.fasta; do rgi main -i "$file" -o ./RGI_CARD/"$file" -t contig -a BLAST -n 50; done
 
 ```
 
