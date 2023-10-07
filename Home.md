@@ -21,6 +21,11 @@ For genome characterisations, we obtained the following steps:
 # antismash command
 
 ```
+> Further, we employed the command-line tool Resistance Gene Identifier (RGI) (https://github.com/arpcard/rgi) to predict antibiotic resistome(s) in these novel genomes. We searched these antibiotic resistance genes (ARGs) against the Comprehensive Antibiotic Resistance Database (CARD)(https://card.mcmaster.ca/)
+```bash
+# rgi command
+
+```
 
 
 
