@@ -3,10 +3,24 @@ Welcome to the novel_species wiki!
 
 1. Genome characterisation
 
-For genome characterisations we obtained following steps:
+For genome characterisations, we obtained the following steps:
 
-We annotated 54 novel strains using the widely-used command-line annotation tool Prokka (https://github.com/tseemann/prokka)
+> We annotated 54 novel strains using the widely-used command-line annotation tool Prokka (https://github.com/tseemann/prokka)
 ```bash
 # Prokka command
 
 ```
+
+> We further identified the Cluster of Orthologous Genes (COGs) using the Prokka annotated genomes. We used python-package cogclassifier https://pypi.org/project/cogclassifier/)
+```bash
+# cogclassfier command
+
+```
+> We then predicted, annotated and analysed the secondary metabolite biosynthesis gene clusters in these novel strains using command-line antiSMASH 7.0 (https://antismash.secondarymetabolites.org/#!/about)
+```bash
+# antismash command
+
+```
+
+
+
