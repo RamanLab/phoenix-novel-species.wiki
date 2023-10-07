@@ -8,17 +8,26 @@ For genome characterisations, we obtained the following steps:
 > We annotated 54 novel strains using the widely-used command-line annotation tool Prokka (https://github.com/tseemann/prokka)
 ```bash
 # Prokka command
+# From the directory of the .fasta files
+for file in *.fasta; do prokka --outdir ../Prokka_Annotation/"$file" --prefix "$file" --cpus 40 "$file"; done
 
 ```
 
 > We further identified the Cluster of Orthologous Genes (COGs) using the Prokka annotated genomes. We used python-package cogclassifier https://pypi.org/project/cogclassifier/)
 ```bash
 # cogclassfier command
+# Once Prokka is over, utilise .faa files for COG identification
+for file in ./*/*.faa; do cp "$file" ./../COGs/; done
+
+# From the directory of the .faa files
+for files in *.faa; do COGclassifier -i "$files" -o ./COG_Output/"$files"; done
 
 ```
 > We then predicted, annotated and analysed the secondary metabolite biosynthesis gene clusters in these novel strains using command-line antiSMASH 7.0 (https://antismash.secondarymetabolites.org/#!/about)
 ```bash
 # antismash command
+# From the directory of the .fasta files
+for file in *.fasta; do antismash "$file" --taxon bacteria --cpus 20 --genefinding-tool prodigal --cb-knownclusters --output-dir ./../antiSMASH/"$file" --cc-mibig --fullhmmer; done
 
 ```
 > Further, we employed the command-line tool Resistance Gene Identifier (RGI) (https://github.com/arpcard/rgi) to predict antibiotic resistome(s) in these novel genomes. We searched these antibiotic resistance genes (ARGs) against the Comprehensive Antibiotic Resistance Database (CARD)(https://card.mcmaster.ca/)
