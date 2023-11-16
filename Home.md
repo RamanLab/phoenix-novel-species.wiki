@@ -39,3 +39,22 @@ for file in *.fasta; do rgi main -i "$file" -o ./RGI_CARD/"$file" -t contig -a B
 ```
 
 ## 2. WGS-based phylogeny
+
+For preparing phylogenetic tree, we obtained the following steps:
+
+> We collected all validly published representative genomes of the identified genera from NCBI using the command line tool bit (https://github.com/AstrobioMike/bit) and NCBI Entrez-direct
+
+```bash
+# installation
+conda install -c bioconda entrez-direct 
+conda install -c conda-forge -c bioconda -c defaults -c astrobiomike bit 
+
+# esearch to get the list of representative species accession IDs
+esearch -query '<Agrococcus>[ORGN] AND "representative genome"[filter] AND all[filter] NOT anomalous[filter]' -db assembly | esummary | xtract -pattern DocumentSummary -def "NA" -element AssemblyAccession > <Agrococcus>_repr.txt
+
+# bit to fetch the genomes
+bit-dl-ncbi-assemblies -w <Agrococcus>_repr.txt -f fasta -j 100
+
+# unzipping
+gunzip *.gz
+```
