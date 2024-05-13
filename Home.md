@@ -76,5 +76,20 @@ flye --nano-corr ${lRead} -g 5m --asm-coverage 50 -o ${assemblyDir} --scaffold -
 canu -d ${assemblyDir} -p ${prefix} genomeSize=5m -nanopore ${lRead} useGrid=true minReadLength=5000 gridOptions="-t 72:00:00"
 ```
 
+### MOB-Suite
 
+```
+mob_typer --infile ${genomeDir}/${sample}.fasta --out_file Plasmid/${sample}_mobtyper.txt
+```
 
+### FastQC
+
+```
+fastqc --threads 16 $r1 -o qscores
+```
+
+### DRep
+
+```
+dRep dereplicate ${drepDir} -g ${genomeDir}/*.fasta -p 16
+```
