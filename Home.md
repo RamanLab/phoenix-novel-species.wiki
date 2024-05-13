@@ -58,3 +58,23 @@ bit-dl-ncbi-assemblies -w <Agrococcus>_repr.txt -f fasta -j 100
 # unzipping
 gunzip *.gz
 ```
+
+## Assembly
+### Unicycler 
+```
+unicycler -t 8  -l ${lR} -o ${assemblyDir}
+```
+
+### Flye
+```
+flye --nano-corr ${lRead} -g 5m --asm-coverage 50 -o ${assemblyDir} --scaffold -t 8 -i 2
+```
+
+### Canu
+
+```
+canu -d ${assemblyDir} -p ${prefix} genomeSize=5m -nanopore ${lRead} useGrid=true minReadLength=5000 gridOptions="-t 72:00:00"
+```
+
+
+
