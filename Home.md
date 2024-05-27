@@ -1,4 +1,30 @@
-Welcome to the novel_species wiki!
+Welcome to the Wiki page of Phoenix-Novel-Species. Please find the several code snippets used for characterising the 53 novel strains isolated from the NASA cleanroom Payload Hazardous Servicing Facility (PHSF) located in Kennedy Space Center (KSC), Florida, during the Phoenix mission spacecraft assembly.
+
+## Genome assembly
+
+We conducted quality checks of the raw reads (single-end) using FastQC v.0.12.0. 
+
+```bash
+fastqc --threads 16 $r1 -o qscores
+```
+
+Further, Canu v.2.2, Flye v.2.9.1, and Unicycler v.0.5.0 were utilised on the filtered reads for de novo assembly of the genomes
+
+```bash
+# Canu
+canu -d ${assemblyDir} -p ${prefix} genomeSize=5m -nanopore ${lRead} useGrid=true minReadLength=5000 gridOptions="-t 72:00:00"
+
+# Flye
+flye --nano-corr ${lRead} -g 5m --asm-coverage 50 -o ${assemblyDir} --scaffold -t 8 -i 2
+
+# Unicycler
+unicycler -t 8  -l ${lR} -o ${assemblyDir}
+```
+
+
+
+
+1. Overall Genome Relatedness Indices (OGRI) calculation
 
 
 ## 1. Genome characterisation
@@ -62,19 +88,10 @@ gunzip *.gz
 ## Assembly
 ### Unicycler 
 ```
-unicycler -t 8  -l ${lR} -o ${assemblyDir}
-```
-
-### Flye
-```
-flye --nano-corr ${lRead} -g 5m --asm-coverage 50 -o ${assemblyDir} --scaffold -t 8 -i 2
-```
-
-### Canu
 
 ```
-canu -d ${assemblyDir} -p ${prefix} genomeSize=5m -nanopore ${lRead} useGrid=true minReadLength=5000 gridOptions="-t 72:00:00"
-```
+
+
 
 ### MOB-Suite
 
@@ -82,11 +99,8 @@ canu -d ${assemblyDir} -p ${prefix} genomeSize=5m -nanopore ${lRead} useGrid=tru
 mob_typer --infile ${genomeDir}/${sample}.fasta --out_file Plasmid/${sample}_mobtyper.txt
 ```
 
-### FastQC
 
-```
-fastqc --threads 16 $r1 -o qscores
-```
+
 
 ### DRep
 
