@@ -92,6 +92,9 @@ for file in *.fasta; do prokka --outdir ../Prokka_Annotation/"$file" --prefix "$
 
 ## 3. WGS-based phylogeny
 
+> 
+
+
 
 
 
