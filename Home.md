@@ -98,7 +98,7 @@ for file in *.fasta; do prokka --outdir ../Prokka_Annotation/"$file" --prefix "$
 
 ## 3. WGS-based phylogeny
 
-> We utilised GToTree v.1.8.2 for preparing the phylogenetic trees using single-copy core genes, followed by IQTREE-2 v.2.2.0.3 to perform 1000 ultrafast bootstrap replicates
+> We utilised GToTree v.1.8.2 (https://github.com/AstrobioMike/GToTree) for preparing the phylogenetic trees using single-copy core genes, followed by IQTREE-2 v.2.2.0.3 (https://github.com/iqtree/iqtree2) to perform 1000 ultrafast bootstrap replicates
 
 ```bash
 # GToTree
