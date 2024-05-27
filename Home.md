@@ -22,6 +22,7 @@ flye --nano-corr ${lRead} -g 5m --asm-coverage 50 -o ${assemblyDir} --scaffold -
 unicycler -t 8  -l ${lR} -o ${assemblyDir}
 
 ```
+<br>
 
 > Genome dereplication was performed using dRep v. 3.4.5 (https://github.com/MrOlm/drep)
 
@@ -29,19 +30,21 @@ unicycler -t 8  -l ${lR} -o ${assemblyDir}
 dRep dereplicate ${drepDir} -g ${genomeDir}/*.fasta -p 16
 
 ```
+<br>
 
 > Completion and contamination of the assembled genomes were identified using CheckM v.1.2.2 (https://github.com/Ecogenomics/CheckM)
 
 ```bash
-
+checkm2 predict --threads 30 --input <folder-with-novel-genomes> --output-directory CheckM2_Output
 ```
+<br>
 
 > Further, the presence of plasmids was identified using MOB-suite v.3.1.8 (https://github.com/phac-nml/mob-suite)
 
 ```bash
 mob_typer --infile ${genomeDir}/${sample}.fasta --out_file Plasmid/${sample}_mobtyper.txt
-
 ```
+<br>
 
 > The final genomes were considered for the calculation of related indices with other type strains.
 
@@ -62,20 +65,28 @@ bit-dl-ncbi-assemblies -w <Agrococcus>_repr.txt -f fasta -j 100
 
 # unzipping
 gunzip *.gz
-
 ```
+<br>
 
 > We calculated the Average Nucleotide Identity of the novel species with the other type strains using FastANI v.1.34 (https://github.com/ParBLiSS/FastANI)
 
 ```bash
 
+# get all the paths of the genomes
+find ${genome_dir} -iname *.fasta > Novel_Genomes_Paths.txt
+
+# perform all vs all ANI with the genomes
+fastANI --rl Novel_Genomes_Paths.txt --ql Novel_Genomes_Paths.txt --threads 50 --matrix -o Novel_Genomes_ANI.tsv
+
 ```
+<br>
 
 > Further, Average Amino acid Identity (AAI) values were computed using aai.rb function from the Enveomics collection toolbox (https://github.com/lmrodriguezr/enveomics)
 
 ```bash
-
+aai.rb --seq1 <genome> --seq2 <ref_genome> --threads 50 --res AAI_output.txt
 ```
+<br>
 
 > We annotated 53 novel strains using the widely-used command-line annotation tool Prokka (https://github.com/tseemann/prokka)
 ```bash
@@ -84,17 +95,72 @@ gunzip *.gz
 for file in *.fasta; do prokka --outdir ../Prokka_Annotation/"$file" --prefix "$file" --cpus 40 "$file"; done
 
 ```
+<br>
 
 > From the annotated genomes, 16S rRNA and DNA gyrase subunit-B (gyrB) genes were extracted for the novel species and the closest type strain, and sequence identity was estimated using Blast v.2.13.0
 
 ```bash
 # 16S rRNA sequence extraction
+pattern="16S ribosomal RNA"
 
+IFS=$'\n'
+for i in $(find $INPUT_FOLDER -iname "*.ffn")
+do
+	filename=$(basename $i | sed -e 's/ /_/g' | cut -d . -f 1-2)
+	echo "Getting 16S sequence for: $i"
+	# Use awk to find and print the longest sequence between headers containing the pattern
+	awk -v pattern="$pattern" '
+	 BEGIN { RS=">"; FS="\n" } 
+	 tolower($1) ~ tolower(pattern) {
+	   sequence = $0
+	   gsub(/\n/, "", sequence)  # Remove newline characters
+	   length_seq = length(sequence)
+	   
+	   # Update max_length and max_sequence if the current sequence is longer
+	   if (length_seq > max_length) {
+	     max_length = length_seq
+	     max_sequence = ">" $0
+	   }
+	 }
+	 END { printf "%s", max_sequence }' "$i" > "$OUTPUT_FOLDER/${filename}_16S.fasta"
+done
+```
+
+```bash
 # gyrB sequence extraction
+pattern_gyrb="DNA gyrase subunit B"
 
+echo "Getting gyrB sequences"
+
+IFS=$'\n'
+for i in $(find $INPUT_FOLDER -iname "*.ffn")
+do
+	filename=$(basename $i | sed -e 's/ /_/g' | cut -d . -f 1-2)
+	echo "Getting 16S sequence for: $i"
+	# Use awk to find and print the longest sequence between headers containing the pattern
+	awk -v pattern="$pattern_gyrb" '
+	 BEGIN { RS=">"; FS="\n" } 
+	 tolower($1) ~ tolower(pattern) {
+	   sequence = $0
+	   gsub(/\n/, "", sequence)  # Remove newline characters
+	   length_seq = length(sequence)
+	   
+	   # Update max_length and max_sequence if the current sequence is longer
+	   if (length_seq > max_length) {
+	     max_length = length_seq
+	     max_sequence = ">" $0
+	   }
+	 }
+	 END { printf "%s", max_sequence }' "$i" > "$OUTPUT_FOLDER/${filename}_gyrB.fasta"
+done
+```
+
+```bash
 # BLAST
+blastn -db 16S_ribosomal_RNA -query $i -task blastn -dust no -max_target_seqs 1 -outfmt "10 delim=, qacc sacc evalue bitscore qcovus pident staxid ssciname" -num_threads 40
 
 ```
+
 
 ## 3. WGS-based phylogeny
 
@@ -102,8 +168,10 @@ for file in *.fasta; do prokka --outdir ../Prokka_Annotation/"$file" --prefix "$
 
 ```bash
 # GToTree
+GToTree -a ${genus}_non_novel_accession.txt -f ${genus}_paths.txt -H $scg_set -t -L Species,Strain -T IQ-TREE -j 50 -m GToTree_Mapping_Files/${genus}_GToTree_Mapping.tsv -o $genus
 
 # IQTREE-2
+iqtree2 -s $(genus}/Aligned_SCGs_mod_names.faa -spp ${genus}/run_files/Partitions.txt -m txt -m MFP -bb 1000 -nt 40 -pre ${genus}_IQ_Tree
 
 ```
 
@@ -119,6 +187,8 @@ for file in ./*/*.faa; do cp "$file" ./../COGs/; done
 for files in *.faa; do COGclassifier -i "$files" -o ./COG_Output/"$files"; done
 
 ```
+<br>
+
 > We then predicted, annotated and analysed the secondary metabolite biosynthesis gene clusters in these novel strains using command-line antiSMASH 7.0 (https://antismash.secondarymetabolites.org/#!/about)
 
 ```bash
@@ -127,6 +197,8 @@ for files in *.faa; do COGclassifier -i "$files" -o ./COG_Output/"$files"; done
 for file in *.fasta; do antismash "$file" --taxon bacteria --cpus 20 --genefinding-tool prodigal --cb-knownclusters --output-dir ./../antiSMASH/"$file" --cc-mibig --fullhmmer; done
 
 ```
+<br>
+
 > Further, we employed the command-line tool Resistance Gene Identifier (RGI) (https://github.com/arpcard/rgi) to predict antibiotic resistome(s) in these novel genomes. We searched these antibiotic resistance genes (ARGs) against the Comprehensive Antibiotic Resistance Database (CARD)(https://card.mcmaster.ca/)
 ```bash
 # rgi command
@@ -140,13 +212,14 @@ for file in *.fasta; do rgi main -i "$file" -o ./RGI_CARD/"$file" -t contig -a B
 > We used fastp v.0.22.0 (https://github.com/OpenGene/fastp) to filter the raw shotgun sequences obtained from NASA cleanrooms
 
 ```bash
-
+fastp.0.23.4 --in1 ${metagenomeFolder}/$read1 --out1 ${read1}_output.fastq --in2 ${metagenomeFolder}/{read2} --out2 ${read2}_output.fastq -w 16 --json ${metagenomeFolder}_fastp.json --html ${metagenomeFolder}_fastp.html
 ```
+<br>
 
 > Then we utilised MetaCompass v.2.0 (https://github.com/marbl/MetaCompass) to align the filtered reads to newly identified genomes and determine their abundance in the NASA cleanrooms based on mapped reads
 
 ```bash
-
+python3 ../../MetaCompass/go_metacompass.py -r $genome -1 "$read1" -2 "$read2" -l 150 -t 70 -y 50 -o Metagenomic_Mapping/${name}_${i}
 ```
 
 
