@@ -2,13 +2,13 @@ Welcome to the Wiki page of Phoenix-Novel-Species. Please find the several code 
 
 ## 1. Genome assembly
 
-We conducted quality checks of the raw reads (single-end) using FastQC v.0.12.0. 
+> We conducted quality checks of the raw reads (single-end) using FastQC v.0.12.0 (https://github.com/s-andrews/FastQC) 
 
 ```bash
 fastqc --threads 16 $r1 -o qscores
 ```
 
-Further, Canu v.2.2, Flye v.2.9.1, and Unicycler v.0.5.0 were utilised on the filtered reads for de novo assembly of the genomes
+> Further, Canu v.2.2 (https://github.com/marbl/canu), Flye v.2.9.1 (https://github.com/fenderglass/Flye), and Unicycler v.0.5.0 (https://github.com/rrwick/Unicycler) were utilised on the filtered reads for de novo assembly of the genomes
 
 ```bash
 # Canu
@@ -21,27 +21,47 @@ flye --nano-corr ${lRead} -g 5m --asm-coverage 50 -o ${assemblyDir} --scaffold -
 unicycler -t 8  -l ${lR} -o ${assemblyDir}
 ```
 
-Genome dereplication was performed using dRep v. 3.4.5
+> Genome dereplication was performed using dRep v. 3.4.5 (https://github.com/MrOlm/drep)
 
 ```bash
 dRep dereplicate ${drepDir} -g ${genomeDir}/*.fasta -p 16
 ```
 
-Completion and contamination of the assembled genomes were identified using CheckM v.1.2.2
+> Completion and contamination of the assembled genomes were identified using CheckM v.1.2.2 (https://github.com/Ecogenomics/CheckM)
 
 ```bash
 
 ```
 
-Further, the presence of plasmids was identified using MOB-suite v.3.1.8
+> Further, the presence of plasmids was identified using MOB-suite v.3.1.8 (https://github.com/phac-nml/mob-suite)
 
 ```bash
 mob_typer --infile ${genomeDir}/${sample}.fasta --out_file Plasmid/${sample}_mobtyper.txt
 ```
 
-The final genomes were considered for the calculation of related indices with other type strains.
+> The final genomes were considered for the calculation of related indices with other type strains.
 
 ## 2. Overall Genome Relatedness Indices (OGRI) calculation
+
+> We collected all validly published representative genomes of the identified genera from NCBI using the command line tool bit (https://github.com/AstrobioMike/bit) and NCBI Entrez-direct
+
+```bash
+# installation
+conda install -c bioconda entrez-direct 
+conda install -c conda-forge -c bioconda -c defaults -c astrobiomike bit 
+
+# esearch to get the list of representative species accession IDs
+esearch -query '<Agrococcus>[ORGN] AND "representative genome"[filter] AND all[filter] NOT anomalous[filter]' -db assembly | esummary | xtract -pattern DocumentSummary -def "NA" -element AssemblyAccession > <Agrococcus>_repr.txt
+
+# bit to fetch the genomes
+bit-dl-ncbi-assemblies -w <Agrococcus>_repr.txt -f fasta -j 100
+
+# unzipping
+gunzip *.gz
+```
+
+
+
 
 
 ## 1. Genome characterisation
@@ -85,20 +105,5 @@ for file in *.fasta; do rgi main -i "$file" -o ./RGI_CARD/"$file" -t contig -a B
 
 For preparing phylogenetic tree, we obtained the following steps:
 
-> We collected all validly published representative genomes of the identified genera from NCBI using the command line tool bit (https://github.com/AstrobioMike/bit) and NCBI Entrez-direct
 
-```bash
-# installation
-conda install -c bioconda entrez-direct 
-conda install -c conda-forge -c bioconda -c defaults -c astrobiomike bit 
-
-# esearch to get the list of representative species accession IDs
-esearch -query '<Agrococcus>[ORGN] AND "representative genome"[filter] AND all[filter] NOT anomalous[filter]' -db assembly | esummary | xtract -pattern DocumentSummary -def "NA" -element AssemblyAccession > <Agrococcus>_repr.txt
-
-# bit to fetch the genomes
-bit-dl-ncbi-assemblies -w <Agrococcus>_repr.txt -f fasta -j 100
-
-# unzipping
-gunzip *.gz
-```
 
