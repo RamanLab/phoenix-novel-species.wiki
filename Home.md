@@ -6,6 +6,7 @@ Welcome to the Wiki page of Phoenix-Novel-Species. Please find the several code 
 
 ```bash
 fastqc --threads 16 $r1 -o qscores
+
 ```
 
 > Further, Canu v.2.2 (https://github.com/marbl/canu), Flye v.2.9.1 (https://github.com/fenderglass/Flye), and Unicycler v.0.5.0 (https://github.com/rrwick/Unicycler) were utilised on the filtered reads for de novo assembly of the genomes
@@ -19,12 +20,14 @@ flye --nano-corr ${lRead} -g 5m --asm-coverage 50 -o ${assemblyDir} --scaffold -
 
 # Unicycler
 unicycler -t 8  -l ${lR} -o ${assemblyDir}
+
 ```
 
 > Genome dereplication was performed using dRep v. 3.4.5 (https://github.com/MrOlm/drep)
 
 ```bash
 dRep dereplicate ${drepDir} -g ${genomeDir}/*.fasta -p 16
+
 ```
 
 > Completion and contamination of the assembled genomes were identified using CheckM v.1.2.2 (https://github.com/Ecogenomics/CheckM)
@@ -37,6 +40,7 @@ dRep dereplicate ${drepDir} -g ${genomeDir}/*.fasta -p 16
 
 ```bash
 mob_typer --infile ${genomeDir}/${sample}.fasta --out_file Plasmid/${sample}_mobtyper.txt
+
 ```
 
 > The final genomes were considered for the calculation of related indices with other type strains.
@@ -58,6 +62,7 @@ bit-dl-ncbi-assemblies -w <Agrococcus>_repr.txt -f fasta -j 100
 
 # unzipping
 gunzip *.gz
+
 ```
 
 > We calculated the Average Nucleotide Identity of the novel species with the other type strains using FastANI v.1.34 (https://github.com/ParBLiSS/FastANI)
@@ -77,6 +82,7 @@ gunzip *.gz
 # prokka command
 # From the directory of the .fasta files
 for file in *.fasta; do prokka --outdir ../Prokka_Annotation/"$file" --prefix "$file" --cpus 40 "$file"; done
+
 ```
 
 > From the annotated genomes, 16S rRNA and DNA gyrase subunit-B (gyrB) genes were extracted for the novel species and the closest type strain, and sequence identity was estimated using Blast v.2.13.0
@@ -92,25 +98,18 @@ for file in *.fasta; do prokka --outdir ../Prokka_Annotation/"$file" --prefix "$
 
 ## 3. WGS-based phylogeny
 
-> 
+> We utilised GToTree v.1.8.2 for preparing the phylogenetic trees using single-copy core genes, followed by IQTREE-2 v.2.2.0.3 to perform 1000 ultrafast bootstrap replicates
 
-
-
-
-
-## 4. Genome characterisation
-
-For genome characterisations, we obtained the following steps:
-
-> We annotated 54 novel strains using the widely-used command-line annotation tool Prokka (https://github.com/tseemann/prokka)
 ```bash
-# prokka command
-# From the directory of the .fasta files
-for file in *.fasta; do prokka --outdir ../Prokka_Annotation/"$file" --prefix "$file" --cpus 40 "$file"; done
+# GToTree
+
+# IQTREE-2
 
 ```
 
-> We further identified the Cluster of Orthologous Genes (COGs) using the Prokka annotated genomes. We used python-package cogclassifier https://pypi.org/project/cogclassifier/)
+## 4. Genome characterisation
+
+> We identified the Cluster of Orthologous Genes (COGs) using the Prokka annotated genomes. We used python-package cogclassifier https://pypi.org/project/cogclassifier/)
 ```bash
 # cogclassfier command
 # Once Prokka is over, utilise .faa files for COG identification
@@ -121,6 +120,7 @@ for files in *.faa; do COGclassifier -i "$files" -o ./COG_Output/"$files"; done
 
 ```
 > We then predicted, annotated and analysed the secondary metabolite biosynthesis gene clusters in these novel strains using command-line antiSMASH 7.0 (https://antismash.secondarymetabolites.org/#!/about)
+
 ```bash
 # antismash command
 # From the directory of the .fasta files
