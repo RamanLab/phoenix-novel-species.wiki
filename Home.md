@@ -1,0 +1,104 @@
+Welcome to the Wiki page of Phoenix-Novel-Species. Please find the several code snippets used for characterising the 53 novel strains isolated from the NASA cleanroom Payload Hazardous Servicing Facility (PHSF) located in Kennedy Space Center (KSC), Florida, during the Phoenix mission spacecraft assembly.
+
+## 1. Genome assembly
+
+We conducted quality checks of the raw reads (single-end) using FastQC v.0.12.0. 
+
+```bash
+fastqc --threads 16 $r1 -o qscores
+```
+
+Further, Canu v.2.2, Flye v.2.9.1, and Unicycler v.0.5.0 were utilised on the filtered reads for de novo assembly of the genomes
+
+```bash
+# Canu
+canu -d ${assemblyDir} -p ${prefix} genomeSize=5m -nanopore ${lRead} useGrid=true minReadLength=5000 gridOptions="-t 72:00:00"
+
+# Flye
+flye --nano-corr ${lRead} -g 5m --asm-coverage 50 -o ${assemblyDir} --scaffold -t 8 -i 2
+
+# Unicycler
+unicycler -t 8  -l ${lR} -o ${assemblyDir}
+```
+
+Genome dereplication was performed using dRep v. 3.4.5
+
+```bash
+dRep dereplicate ${drepDir} -g ${genomeDir}/*.fasta -p 16
+```
+
+Completion and contamination of the assembled genomes were identified using CheckM v.1.2.2
+
+```bash
+
+```
+
+Further, the presence of plasmids was identified using MOB-suite v.3.1.8
+
+```bash
+mob_typer --infile ${genomeDir}/${sample}.fasta --out_file Plasmid/${sample}_mobtyper.txt
+```
+
+The final genomes were considered for the calculation of related indices with other type strains.
+
+## 2. Overall Genome Relatedness Indices (OGRI) calculation
+
+
+## 1. Genome characterisation
+
+For genome characterisations, we obtained the following steps:
+
+> We annotated 54 novel strains using the widely-used command-line annotation tool Prokka (https://github.com/tseemann/prokka)
+```bash
+# prokka command
+# From the directory of the .fasta files
+for file in *.fasta; do prokka --outdir ../Prokka_Annotation/"$file" --prefix "$file" --cpus 40 "$file"; done
+
+```
+
+> We further identified the Cluster of Orthologous Genes (COGs) using the Prokka annotated genomes. We used python-package cogclassifier https://pypi.org/project/cogclassifier/)
+```bash
+# cogclassfier command
+# Once Prokka is over, utilise .faa files for COG identification
+for file in ./*/*.faa; do cp "$file" ./../COGs/; done
+
+# From the directory of the .faa files
+for files in *.faa; do COGclassifier -i "$files" -o ./COG_Output/"$files"; done
+
+```
+> We then predicted, annotated and analysed the secondary metabolite biosynthesis gene clusters in these novel strains using command-line antiSMASH 7.0 (https://antismash.secondarymetabolites.org/#!/about)
+```bash
+# antismash command
+# From the directory of the .fasta files
+for file in *.fasta; do antismash "$file" --taxon bacteria --cpus 20 --genefinding-tool prodigal --cb-knownclusters --output-dir ./../antiSMASH/"$file" --cc-mibig --fullhmmer; done
+
+```
+> Further, we employed the command-line tool Resistance Gene Identifier (RGI) (https://github.com/arpcard/rgi) to predict antibiotic resistome(s) in these novel genomes. We searched these antibiotic resistance genes (ARGs) against the Comprehensive Antibiotic Resistance Database (CARD)(https://card.mcmaster.ca/)
+```bash
+# rgi command
+# From the directory of the .fasta files
+for file in *.fasta; do rgi main -i "$file" -o ./RGI_CARD/"$file" -t contig -a BLAST -n 50; done
+
+```
+
+## 2. WGS-based phylogeny
+
+For preparing phylogenetic tree, we obtained the following steps:
+
+> We collected all validly published representative genomes of the identified genera from NCBI using the command line tool bit (https://github.com/AstrobioMike/bit) and NCBI Entrez-direct
+
+```bash
+# installation
+conda install -c bioconda entrez-direct 
+conda install -c conda-forge -c bioconda -c defaults -c astrobiomike bit 
+
+# esearch to get the list of representative species accession IDs
+esearch -query '<Agrococcus>[ORGN] AND "representative genome"[filter] AND all[filter] NOT anomalous[filter]' -db assembly | esummary | xtract -pattern DocumentSummary -def "NA" -element AssemblyAccession > <Agrococcus>_repr.txt
+
+# bit to fetch the genomes
+bit-dl-ncbi-assemblies -w <Agrococcus>_repr.txt -f fasta -j 100
+
+# unzipping
+gunzip *.gz
+```
+
