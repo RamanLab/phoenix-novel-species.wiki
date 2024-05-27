@@ -60,11 +60,42 @@ bit-dl-ncbi-assemblies -w <Agrococcus>_repr.txt -f fasta -j 100
 gunzip *.gz
 ```
 
+> We calculated the Average Nucleotide Identity of the novel species with the other type strains using FastANI v.1.34 (https://github.com/ParBLiSS/FastANI)
+
+```bash
+
+```
+
+> Further, Average Amino acid Identity (AAI) values were computed using aai.rb function from the Enveomics collection toolbox (https://github.com/lmrodriguezr/enveomics)
+
+```bash
+
+```
+
+> We annotated 53 novel strains using the widely-used command-line annotation tool Prokka (https://github.com/tseemann/prokka)
+```bash
+# prokka command
+# From the directory of the .fasta files
+for file in *.fasta; do prokka --outdir ../Prokka_Annotation/"$file" --prefix "$file" --cpus 40 "$file"; done
+```
+
+> From the annotated genomes, 16S rRNA and DNA gyrase subunit-B (gyrB) genes were extracted for the novel species and the closest type strain, and sequence identity was estimated using Blast v.2.13.0
+
+```bash
+# 16S rRNA sequence extraction
+
+# gyrB sequence extraction
+
+# BLAST
+
+```
+
+## 3. WGS-based phylogeny
 
 
 
 
-## 1. Genome characterisation
+## 4. Genome characterisation
 
 For genome characterisations, we obtained the following steps:
 
@@ -101,9 +132,7 @@ for file in *.fasta; do rgi main -i "$file" -o ./RGI_CARD/"$file" -t contig -a B
 
 ```
 
-## 2. WGS-based phylogeny
 
-For preparing phylogenetic tree, we obtained the following steps:
 
 
 
