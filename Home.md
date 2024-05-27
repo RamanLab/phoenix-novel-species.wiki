@@ -135,7 +135,19 @@ for file in *.fasta; do rgi main -i "$file" -o ./RGI_CARD/"$file" -t contig -a B
 
 ```
 
+## 5. Mapping metagenomics samples to novel isolates
 
+> We used fastp v.0.22.0 (https://github.com/OpenGene/fastp) to filter the raw shotgun sequences obtained from NASA cleanrooms
+
+```bash
+
+```
+
+> Then we utilised MetaCompass v.2.0 (https://github.com/marbl/MetaCompass) to align the filtered reads to newly identified genomes and determine their abundance in the NASA cleanrooms based on mapped reads
+
+```bash
+
+```
 
 
 
