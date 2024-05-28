@@ -35,7 +35,7 @@ dRep dereplicate ${drepDir} -g ${genomeDir}/*.fasta -p 16
 > Completion and contamination of the assembled genomes were identified using CheckM v.1.2.2 (https://github.com/Ecogenomics/CheckM)
 
 ```bash
-checkm2 predict --threads 30 --input <folder-with-novel-genomes> --output-directory CheckM2_Output
+checkm lineage_wf ${genomeDir}/ checkm/ -x .fasta -t 32
 ```
 <br>
 
